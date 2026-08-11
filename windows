@@ -1,1 +1,87 @@
+Scripts úteis para Windows
+Informações do sistema (PowerShell)
+# system-info.ps1
+Get-ComputerInfo | Select-Object CsName, WindowsProductName, WindowsVersion, OsArchitecture
 
+Get-WmiObject Win32_Processor | Select Name
+Get-WmiObject Win32_PhysicalMemory | Select Capacity
+Get-WmiObject Win32_LogicalDisk | Select DeviceID, Size, FreeSpace
+Limpeza de arquivos temporários
+# cleanup-temp.ps1
+Write-Host "Limpando arquivos temporários..."
+
+Remove-Item -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "C:\Windows\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host "Limpeza concluída!"
+Criar usuário local
+# create-local-user.ps1
+$username = "usuarioTI"
+$password = ConvertTo-SecureString "Senha@123" -AsPlainText -Force
+
+New-LocalUser -Name $username -Password $password -FullName "Usuário TI"
+Add-LocalGroupMember -Group "Administradores" -Member $username
+
+Write-Host "Usuário criado com sucesso."
+Ativar Área de Trabalho Remota (RDP)
+# enable-rdp.ps1
+Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" `
+    -Name "fDenyTSConnections" -Value 0
+
+Enable-NetFirewallRule -DisplayGroup "Área de Trabalho Remota"
+
+Write-Host "RDP habilitado."
+Reiniciar o serviço de impressão
+
+Muito usado em suporte técnico.
+
+# restart-print-spooler.ps1
+Restart-Service Spooler
+
+Write-Host "Serviço de impressão reiniciado."
+Listar programas instalados
+# list-installed-programs.ps1
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* |
+Select-Object DisplayName, DisplayVersion, Publisher |
+Sort-Object DisplayName
+Relatório de uso de disco
+# disk-usage-report.ps1
+Get-PSDrive -PSProvider FileSystem |
+Select-Object Name,
+    @{Name="Total(GB)";Expression={[math]::Round(($_.Used + $_.Free)/1GB,2)}},
+    @{Name="Usado(GB)";Expression={[math]::Round($_.Used/1GB,2)}},
+    @{Name="Livre(GB)";Expression={[math]::Round($_.Free/1GB,2)}}
+Scripts Batch (.bat)
+Backup de arquivos
+@echo off
+set origem=C:\Users\%USERNAME%\Documents
+set destino=D:\Backup\Documents
+
+xcopy "%origem%" "%destino%" /E /I /Y
+
+echo Backup concluído.
+pause
+Reset completo da rede
+
+Excelente para problemas de conectividade.
+
+@echo off
+echo Resetando configurações de rede...
+
+ipconfig /release
+ipconfig /flushdns
+ipconfig /renew
+netsh winsock reset
+netsh int ip reset
+
+echo Reinicie o computador para aplicar todas as alterações.
+pause
+Abrir ferramentas administrativas
+@echo off
+start compmgmt.msc
+start devmgmt.msc
+start eventvwr.msc
+start services.msc
+start taskmgr
+
+exit
