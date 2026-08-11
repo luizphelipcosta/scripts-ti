@@ -1,1 +1,104 @@
+Scripts essenciais de Active Directory (PowerShell)
 
+Antes de executar, instale o módulo do AD (RSAT) e importe-o:
+
+Import-Module ActiveDirectory
+Consultar usuários
+Buscar um usuário pelo login (sAMAccountName)
+Get-ADUser -Identity joao.silva
+Buscar usuário com propriedades completas
+Get-ADUser -Identity joao.silva -Properties *
+Listar todos os usuários ativos
+Get-ADUser -Filter {Enabled -eq $true}
+Listar usuários desabilitados
+Get-ADUser -Filter {Enabled -eq $false}
+Buscar usuários por nome
+Get-ADUser -Filter 'Name -like "*Luiz*"'
+Informações de conta
+Ver quando o usuário alterou a senha pela última vez
+Get-ADUser joao.silva -Properties PasswordLastSet |
+Select Name, PasswordLastSet
+Ver data do último logon
+Get-ADUser joao.silva -Properties LastLogonDate |
+Select Name, LastLogonDate
+Ver se a conta está bloqueada
+Get-ADUser joao.silva -Properties LockedOut |
+Select Name, LockedOut
+Criar usuários
+Criar um novo usuário
+$senha = ConvertTo-SecureString "Senha@123" -AsPlainText -Force
+
+New-ADUser `
+-Name "João Silva" `
+-GivenName "João" `
+-Surname "Silva" `
+-SamAccountName "joao.silva" `
+-UserPrincipalName "joao.silva@empresa.local" `
+-Path "OU=Usuarios,DC=empresa,DC=local" `
+-AccountPassword $senha `
+-Enabled $true
+Redefinir senha
+Alterar senha de um usuário
+$novaSenha = ConvertTo-SecureString "NovaSenha@2026" -AsPlainText -Force
+
+Set-ADAccountPassword -Identity joao.silva -NewPassword $novaSenha -Reset
+Forçar troca de senha no próximo logon
+Set-ADUser joao.silva -ChangePasswordAtLogon $true
+Habilitar e desabilitar contas
+Desabilitar usuário
+Disable-ADAccount -Identity luiz.costa
+Habilitar usuário
+Enable-ADAccount -Identity luiz.costa
+Desbloquear conta
+Unlock-ADAccount -Identity luiz.costa
+Grupos
+Listar grupos de um usuário
+Get-ADPrincipalGroupMembership luiz.costa |
+Select Name
+Adicionar usuário a um grupo
+Add-ADGroupMember -Identity "TI-HelpDesk" -Members luiz.costa
+Remover usuário de um grupo
+Remove-ADGroupMember -Identity "TI-HelpDesk" -Members luiz.costa
+Listar membros de um grupo
+Get-ADGroupMember -Identity "TI-HelpDesk"
+Computadores no domínio
+Listar todos os computadores
+Get-ADComputer -Filter *
+Buscar computador por nome
+Get-ADComputer -Identity PC-001
+Desabilitar computador
+Disable-ADAccount -Identity "PC-001$"
+Exportar para CSV
+Exportar todos os usuários ativos
+Get-ADUser -Filter {Enabled -eq $true} `
+-Properties Department,Title,EmailAddress |
+Select Name,SamAccountName,Department,Title,EmailAddress |
+Export-Csv C:\Temp\usuarios.csv -NoTypeInformation -Encoding UTF8
+Usuários que não fazem logon há mais de 90 dias
+$dias = (Get-Date).AddDays(-90)
+
+Get-ADUser -Filter * -Properties LastLogonDate |
+Where-Object { $_.LastLogonDate -lt $dias } |
+Select Name, LastLogonDate
+Criar usuários em massa via CSV
+CSV (usuarios.csv)
+Nome,Login,Senha
+João Silva,joao.silva,Senha@123
+Maria Souza,maria.souza,Senha@123
+Script
+$usuarios = Import-Csv C:\Temp\usuarios.csv
+
+foreach ($u in $usuarios) {
+    $senha = ConvertTo-SecureString $u.Senha -AsPlainText -Force
+
+    New-ADUser `
+        -Name $u.Nome `
+        -SamAccountName $u.Login `
+        -AccountPassword $senha `
+        -Enabled $true `
+        -Path "OU=Usuarios,DC=empresa,DC=local"
+}
+Relatório rápido de usuários
+Get-ADUser -Filter * -Properties Department, LastLogonDate |
+Sort Department, Name |
+Format-Table Name, Department, LastLogonDate -AutoSize
