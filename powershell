@@ -1,1 +1,134 @@
+Informações do computador
+Nome do computador, usuário e sistema operacional
+Write-Host "Computador:" $env:COMPUTERNAME
+Write-Host "Usuário:" $env:USERNAME
+Get-CimInstance Win32_OperatingSystem |
+Select-Object Caption, Version, OSArchitecture
 
+Uso: identificar rapidamente a máquina durante um atendimento.
+
+Verificar endereço IP e rede
+Exibir IP, gateway e DNS
+Get-NetIPConfiguration
+Testar conectividade com a internet
+Test-Connection google.com -Count 4
+Testar acesso a um servidor
+Test-NetConnection servidor01 -Port 3389
+
+Muito usado para verificar RDP, SMB, SQL Server, etc.
+
+Descobrir espaço em disco
+Get-PSDrive -PSProvider FileSystem
+
+Ou de forma mais detalhada:
+
+Get-CimInstance Win32_LogicalDisk |
+Select-Object DeviceID,
+@{Name="Livre(GB)";Expression={[math]::Round($_.FreeSpace/1GB,2)}},
+@{Name="Total(GB)";Expression={[math]::Round($_.Size/1GB,2)}}
+Listar programas instalados
+Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* |
+Select-Object DisplayName, DisplayVersion |
+Sort-Object DisplayName
+
+Útil para inventário e suporte.
+
+Reiniciar ou desligar computador remoto
+Reiniciar
+Restart-Computer -ComputerName PC001 -Force
+Desligar
+Stop-Computer -ComputerName PC001 -Force
+
+Necessita permissões administrativas.
+
+Obter informações de hardware
+Processador
+Get-CimInstance Win32_Processor |
+Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
+Memória RAM
+Get-CimInstance Win32_PhysicalMemory |
+Select-Object Manufacturer, Capacity, Speed
+Número de série do computador
+Get-CimInstance Win32_BIOS |
+Select-Object SerialNumber
+
+Muito usado para inventário patrimonial.
+
+Verificar serviços do Windows
+Listar serviços em execução
+Get-Service |
+Where-Object Status -eq "Running"
+Reiniciar um serviço
+Restart-Service spooler
+
+Exemplo clássico: resolver problemas de impressão.
+
+Limpeza de arquivos temporários
+Remove-Item "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+Pode ser expandido para limpar cache, downloads temporários, logs etc.
+
+Coletar inventário do computador
+$info = Get-ComputerInfo
+
+$info | Select-Object `
+CsName,
+WindowsProductName,
+WindowsVersion,
+CsManufacturer,
+CsModel,
+BiosSerialNumber |
+Format-List
+
+Excelente para registrar informações antes de formatar uma máquina.
+
+Scripts para Active Directory (muito usados em empresas)
+
+Requer o módulo ActiveDirectory (RSAT).
+
+Buscar um usuário
+Get-ADUser -Identity joao.silva -Properties *
+Desbloquear conta
+Unlock-ADAccount -Identity joao.silva
+Redefinir senha
+Set-ADAccountPassword -Identity joao.silva `
+-NewPassword (ConvertTo-SecureString "NovaSenha123!" -AsPlainText -Force)
+Habilitar ou desabilitar usuário
+Enable-ADAccount joao.silva
+Disable-ADAccount joao.silva
+
+Esses comandos aparecem frequentemente em GLPI, Verdanadesk e rotinas de suporte corporativo.
+
+Exportar informações para Excel (CSV)
+Lista de usuários locais
+Get-LocalUser |
+Export-Csv "C:\Temp\usuarios.csv" -NoTypeInformation
+Lista de computadores do AD
+Get-ADComputer -Filter * |
+Select-Object Name, OperatingSystem |
+Export-Csv "C:\Temp\computadores.csv" -NoTypeInformation
+Script de diagnóstico rápido
+
+Este é um dos mais úteis para suporte.
+
+Write-Host "=== Diagnóstico do Computador ==="
+
+Write-Host "Computador:" $env:COMPUTERNAME
+Write-Host "Usuário:" $env:USERNAME
+
+Write-Host "--- Sistema Operacional ---"
+Get-CimInstance Win32_OperatingSystem |
+Select-Object Caption, Version
+
+Write-Host "--- Endereço IP ---"
+Get-NetIPAddress -AddressFamily IPv4 |
+Where-Object {$_.IPAddress -notlike "169.254*"} |
+Select-Object InterfaceAlias, IPAddress
+
+Write-Host "--- Espaço em Disco ---"
+Get-CimInstance Win32_LogicalDisk |
+Select-Object DeviceID,
+@{Name="Livre(GB)";Expression={[math]::Round($_.FreeSpace/1GB,2)}}
+
+Write-Host "--- Teste de Internet ---"
+Test-Connection google.com -Count 2
