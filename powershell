@@ -91,11 +91,11 @@ Get-ADUser -Identity joao.silva -Properties *
 Desbloquear conta
 Unlock-ADAccount -Identity joao.silva
 Redefinir senha
-Set-ADAccountPassword -Identity joao.silva `
+Set-ADAccountPassword -Identity luiz.costa `
 -NewPassword (ConvertTo-SecureString "NovaSenha123!" -AsPlainText -Force)
 Habilitar ou desabilitar usuário
-Enable-ADAccount joao.silva
-Disable-ADAccount joao.silva
+Enable-ADAccount luiz.costa
+Disable-ADAccount luiz.costa
 
 Esses comandos aparecem frequentemente em GLPI, Verdanadesk e rotinas de suporte corporativo.
 
