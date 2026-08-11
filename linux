@@ -1,1 +1,178 @@
+Atualizar o sistema automaticamente
 
+Atualiza pacotes, remove dependências desnecessárias e limpa o cache.
+
+#!/bin/bash
+
+sudo apt update
+sudo apt upgrade -y
+sudo apt autoremove -y
+sudo apt autoclean
+
+echo "Sistema atualizado com sucesso!"
+
+Para executar:
+
+chmod +x atualizar.sh
+./atualizar.sh
+Backup de uma pasta
+
+Cria um backup compactado com data e hora.
+
+#!/bin/bash
+
+ORIGEM="/home/usuario/Documents"
+DESTINO="/home/usuario/Backups"
+
+DATA=$(date +%Y-%m-%d_%H-%M-%S)
+
+tar -czf $DESTINO/backup_$DATA.tar.gz $ORIGEM
+
+echo "Backup criado: backup_$DATA.tar.gz"
+Monitoramento de uso de disco
+
+Mostra partições com pouco espaço livre.
+
+#!/bin/bash
+
+echo "=== Uso de Disco ==="
+df -h
+
+echo
+echo "Partições acima de 80%:"
+df -h | awk '$5+0 >= 80 {print $0}'
+Monitorar memória e CPU
+#!/bin/bash
+
+echo "=== Memória ==="
+free -h
+
+echo
+echo "=== CPU ==="
+top -bn1 | head -15
+Verificar serviços do sistema
+
+Muito útil para suporte técnico.
+
+#!/bin/bash
+
+SERVICOS=("ssh" "cron" "NetworkManager")
+
+for servico in "${SERVICOS[@]}"
+do
+    systemctl is-active --quiet $servico
+    if [ $? -eq 0 ]; then
+        echo "$servico: ATIVO"
+    else
+        echo "$servico: INATIVO"
+    fi
+done
+Reiniciar um serviço automaticamente
+#!/bin/bash
+
+SERVICO="apache2"
+
+sudo systemctl restart $SERVICO
+sudo systemctl status $SERVICO --no-pager
+
+Troque apache2 por nginx, ssh, docker, etc.
+
+Limpeza de arquivos temporários
+#!/bin/bash
+
+echo "Limpando arquivos temporários..."
+
+sudo rm -rf /tmp/*
+sudo apt autoremove -y
+sudo apt autoclean
+
+echo "Limpeza concluída."
+Encontrar arquivos grandes
+
+Ideal para descobrir o que está ocupando espaço.
+
+#!/bin/bash
+
+echo "10 maiores arquivos do sistema:"
+
+sudo find / -type f -exec du -h {} + 2>/dev/null | sort -rh | head -10
+Monitoramento de conectividade (Ping)
+
+Verifica se um servidor está online.
+
+#!/bin/bash
+
+HOST="8.8.8.8"
+
+if ping -c 4 $HOST > /dev/null
+then
+    echo "Conectividade OK com $HOST"
+else
+    echo "Falha na conexão com $HOST"
+fi
+Coleta de informações do sistema
+
+Excelente para suporte técnico e inventário.
+
+#!/bin/bash
+
+echo "===== INFORMAÇÕES DO SISTEMA ====="
+echo "Hostname:" $(hostname)
+echo "Usuário:" $(whoami)
+echo "Kernel:" $(uname -r)
+echo "Sistema:" $(lsb_release -d | cut -f2)
+echo "Tempo ligado:" $(uptime -p)
+
+echo
+echo "===== MEMÓRIA ====="
+free -h
+
+echo
+echo "===== DISCO ====="
+df -h
+
+echo
+echo "===== ENDEREÇOS IP ====="
+ip addr show | grep inet
+Criar vários usuários de uma vez
+
+Muito comum em administração de redes.
+
+Crie um arquivo usuarios.txt:
+
+joao
+maria
+carlos
+
+Script:
+
+#!/bin/bash
+
+while read usuario
+do
+    sudo useradd -m $usuario
+    echo "Usuário $usuario criado."
+done < usuarios.txt
+Alterar permissões em lote
+#!/bin/bash
+
+PASTA="/var/www/html"
+
+sudo chmod -R 755 $PASTA
+sudo chown -R www-data:www-data $PASTA
+
+echo "Permissões ajustadas."
+Estrutura básica de um script Bash
+#!/bin/bash
+
+# Comentário
+
+NOME="Luiz"
+
+echo "Olá, $NOME"
+
+if [ -f /etc/passwd ]; then
+    echo "Arquivo existe"
+else
+    echo "Arquivo não encontrado"
+fi
