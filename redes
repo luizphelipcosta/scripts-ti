@@ -1,1 +1,406 @@
+Modelo OSI
 
+Camada
+
+	
+
+Função
+
+
+
+
+7 - Aplicação
+
+	
+
+HTTP, HTTPS, DNS, FTP
+
+
+
+
+6 - Apresentação
+
+	
+
+Criptografia, compressão
+
+
+
+
+5 - Sessão
+
+	
+
+Controle de conexões
+
+
+
+
+4 - Transporte
+
+	
+
+TCP / UDP
+
+
+
+
+3 - Rede
+
+	
+
+IP, roteamento
+
+
+
+
+2 - Enlace
+
+	
+
+MAC, switches
+
+
+
+
+1 - Física
+
+	
+
+Cabos, fibra, sinais
+
+TCP x UDP
+
+TCP: confiável, orientado à conexão.
+
+UDP: rápido, sem garantia de entrega.
+
+Endereçamento IPv4
+
+Exemplo: 192.168.1.10/24
+
+IP
+
+Máscara
+
+Gateway
+
+Broadcast
+
+Rede
+
+CIDR
+
+/24
+
+/25
+
+/26
+
+/27
+
+/28
+
+/29
+
+/30
+
+Sub-redes
+
+Exemplo:
+
+Rede: 192.168.10.0/24
+
+Gateway: 192.168.10.1
+
+Hosts: 192.168.10.2-254
+
+Broadcast: 192.168.10.255
+
+VLANs
+
+VLAN 10 – Administrativo
+
+VLAN 20 – TI
+
+VLAN 30 – Visitantes
+
+Roteamento
+
+Estático
+
+Dinâmico
+
+OSPF
+
+RIP
+
+EIGRP (Cisco)
+
+NAT
+
+SNAT
+
+DNAT
+
+PAT (NAT Overload)
+
+DHCP
+
+Discover
+
+Offer
+
+Request
+
+Acknowledge
+
+DNS
+
+A
+
+AAAA
+
+CNAME
+
+MX
+
+NS
+
+PTR
+
+Portas importantes
+
+Serviço
+
+	
+
+Porta
+
+
+
+
+HTTP
+
+	
+
+80
+
+
+
+
+HTTPS
+
+	
+
+443
+
+
+
+
+SSH
+
+	
+
+22
+
+
+
+
+RDP
+
+	
+
+3389
+
+
+
+
+DNS
+
+	
+
+53
+
+
+
+
+DHCP
+
+	
+
+67/68
+
+
+
+
+FTP
+
+	
+
+21
+
+
+
+
+SMTP
+
+	
+
+25
+
+
+
+
+IMAP
+
+	
+
+143
+
+
+
+
+POP3
+
+	
+
+110
+
+Scripts em PowerShell
+Ping Sweep
+
+Verifica quais hosts respondem em uma rede.
+
+1..254 | ForEach-Object {
+    $ip = "192.168.1.$_"
+    if (Test-Connection -ComputerName $ip -Count 1 -Quiet) {
+        Write-Host "$ip ONLINE" -ForegroundColor Green
+    }
+}
+Teste de Porta
+$ip = "192.168.1.10"
+$port = 3389
+
+$result = Test-NetConnection -ComputerName $ip -Port $port
+
+if ($result.TcpTestSucceeded) {
+    Write-Host "Porta aberta"
+} else {
+    Write-Host "Porta fechada"
+}
+Informações da Interface
+Get-NetIPAddress |
+Select InterfaceAlias,IPAddress,PrefixLength
+Scripts em Bash (Linux)
+Scanner de Rede
+for i in {1..254}
+do
+    ping -c 1 -W 1 192.168.1.$i &>/dev/null &&
+    echo "192.168.1.$i online"
+done
+Teste de Porta
+nc -zv 192.168.1.10 22
+Monitor de Conectividade
+while true
+do
+    ping -c 1 8.8.8.8 &>/dev/null
+    if [ $? -eq 0 ]; then
+        echo "Internet OK"
+    else
+        echo "Sem conexão"
+    fi
+    sleep 5
+done
+Scripts em Python
+Calculadora de Sub-rede
+import ipaddress
+
+network = ipaddress.IPv4Network("192.168.10.0/24")
+
+print("Rede:", network.network_address)
+print("Broadcast:", network.broadcast_address)
+print("Hosts:", network.num_addresses - 2)
+Scanner de Portas
+import socket
+
+ip = "192.168.1.10"
+
+for port in [22,80,443,3389]:
+    s = socket.socket()
+    s.settimeout(1)
+    result = s.connect_ex((ip, port))
+    if result == 0:
+        print(f"{port} aberta")
+    s.close()
+DNS Lookup
+import socket
+
+host = "google.com"
+print(socket.gethostbyname(host))
+Laboratórios Cisco (Packet Tracer)
+
+Crie arquivos .md explicando cada laboratório.
+
+VLAN
+enable
+configure terminal
+
+vlan 10
+ name TI
+
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+Rota Estática
+ip route 192.168.20.0 255.255.255.0 10.0.0.2
+OSPF
+router ospf 1
+ network 10.0.0.0 0.0.0.255 area 0
+Comandos Linux importantes
+Ver IP
+ip addr
+Rotas
+ip route
+Conexões abertas
+ss -tulnp
+Captura de pacotes
+sudo tcpdump -i eth0
+Troubleshooting de Rede
+
+Documente procedimentos como:
+
+Diagnóstico básico
+1. ipconfig /all
+2. ping gateway
+3. ping 8.8.8.8
+4. ping google.com
+5. nslookup google.com
+6. tracert google.com
+Comandos Windows
+ipconfig
+ipconfig /all
+ipconfig /release
+ipconfig /renew
+ipconfig /flushdns
+arp -a
+route print
+netstat -ano
+tracert
+pathping
+Projeto destaque para recrutadores
+
+Faça um projeto chamado Network Toolkit com menu interativo.
+
+Exemplo:
+
+=========================
+NETWORK TOOLKIT
+=========================
+1 - Ping
+2 - Scanner de Rede
+3 - Scanner de Portas
+4 - DNS Lookup
+5 - Traceroute
+6 - Informações da Interface
+0 - Sair
